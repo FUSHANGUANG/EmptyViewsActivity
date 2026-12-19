@@ -10,11 +10,14 @@
      main_menu.xml —— 右上角“⋮”菜单（对应网页版的 游戏/帮助 菜单栏）
      checkableBehavior="single"：三个难度互斥，勾谁谁显示 ✓
      ===================================================================== -->
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/action_new"
-        android:title="新的一局" />
+        android:icon="@drawable/ic_launcher_foreground"
+        android:title="新的一局"
+        app:showAsAction="ifRoom"/><!--|withText-->
 
     <group android:checkableBehavior="single">
         <item
