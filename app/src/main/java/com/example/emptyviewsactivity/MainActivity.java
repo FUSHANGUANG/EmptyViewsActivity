@@ -35,6 +35,8 @@ public class MainActivity extends AppCompatActivity {
 
 
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,6 +44,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -96,6 +99,15 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);   // 内容延伸到状态栏下面（同 HelloWorld 项目）
         setContentView(R.layout.activity_main);
+
+
+
+        ActionBar bar = getSupportActionBar();
+        if (bar != null) {
+            bar.setDisplayShowTitleEnabled(false);   // 不显示“扫雷”标题
+            bar.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); // 栏透明
+            bar.setElevation(0);
+        }
 
         // 让根布局避开系统栏（状态栏/导航栏）的高度，防止内容被遮住
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
