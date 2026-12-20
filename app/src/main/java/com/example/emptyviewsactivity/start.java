@@ -38,6 +38,9 @@ public class start extends ComponentActivity {
             public void onClick(View view){
                 Intent intent = new Intent(start.this, MainActivity.class);
                 startActivity(intent);
+                Intent bc = new Intent("com.example.emptyviewsactivity.START_GAME");
+                bc.setClass(start.this, StartGameReceiver.class);   // ← 关键，不能少
+                sendBroadcast(bc);
             }
         });
 
