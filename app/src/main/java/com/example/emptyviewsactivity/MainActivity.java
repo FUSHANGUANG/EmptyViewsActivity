@@ -263,7 +263,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         } else if (id == R.id.action_about) {
             showAbout();
         } else if (id == R.id.action_address){
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FUSHANGUANG"));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FUSHANGUANG/EmptyViewsActivity"));
             startActivity(intent);
         } else {
             return super.onOptionsItemSelected(item);
