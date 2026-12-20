@@ -34,9 +34,11 @@ public class MainActivity extends AppCompatActivity {
 
 
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -260,6 +262,9 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
             showRules();
         } else if (id == R.id.action_about) {
             showAbout();
+        } else if (id == R.id.action_address){
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FUSHANGUANG"));
+            startActivity(intent);
         } else {
             return super.onOptionsItemSelected(item);
         }

@@ -47,4 +47,7 @@
     <item
         android:id="@+id/action_about"
         android:title="关于扫雷" />
+    <item
+        android:id="@+id/action_address"
+        android:title="项目地址" />
 </menu>
