@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);   // 内容延伸到状态栏下面（同 HelloWorld 项目）
+        EdgeToEdge.enable(this);   // 内容延伸到状态栏下面
         setContentView(R.layout.activity_main);
 
 

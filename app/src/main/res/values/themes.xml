@@ -1,11 +1,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!--&lt;!&ndash; Base application theme. &ndash;&gt;
-    <style name="Base.Theme.EmptyViewsActivity" parent="Theme.Material3.DayNight">
-        &lt;!&ndash; Customize your light theme here. &ndash;&gt;
-        &lt;!&ndash; <item name="colorPrimary">@color/my_light_primary</item> &ndash;&gt;
-    </style>
-
-    <style name="Theme.EmptyViewsActivity" parent="Base.Theme.EmptyViewsActivity" />-->
 
     <style name="Base.Theme.EmptyViewsActivity" parent="Theme.Material3.DayNight">
         <item name="android:statusBarColor">@android:color/transparent</item>
