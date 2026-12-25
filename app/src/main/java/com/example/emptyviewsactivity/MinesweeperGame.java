@@ -5,12 +5,7 @@ import java.util.Arrays;
 import java.util.Random;
 
 /* =====================================================================
- * MinesweeperGame.java —— 扫雷游戏核心逻辑（纯 Java）
- *
- * 它只管“游戏规则”，完全不知道界面长什么样（不 import 任何 Android 类），
- * 所以可以直接对照网页版 game.js 的“第 3 部分：游戏核心”来读。
- *
- * 棋盘怎么存？
+ * MinesweeperGame.java —— 扫雷游戏核心逻辑
  *   用一维数组保存整个棋盘：第 r 行第 c 列的格子下标 i = r * cols + c。
  *   四个数组各管一件事：
  *     mine[i]  —— 这格是不是雷
@@ -34,10 +29,9 @@ public class MinesweeperGame {
     public static final int MARK_FLAG = 1;      // 旗子 🚩
     public static final int MARK_QUESTION = 2;  // 问号 ？
 
-    /** 一个难度的三个参数（构造方法就一句，参数按顺序赋值） */
     public static class Diff {
         public final String name;
-        public final int rows, cols, mines;
+        public final int rows, cols, mines;//行、列、雷数
 
         Diff(String name, int rows, int cols, int mines) {
             this.name = name;
@@ -51,7 +45,6 @@ public class MinesweeperGame {
 
     /**
      * 游戏状态一变，就通过这个接口通知界面层（MainActivity）去刷新。
-     * “逻辑不碰界面、界面不碰规则”，两边只通过这个接口说话。
      */
     public interface Callback {
         /** 某个格子或计数变了：重画棋盘 + 刷新 LED 计数器 */
@@ -95,7 +88,7 @@ public class MinesweeperGame {
     /* ==================== 开局 ==================== */
 
     /**
-     * 开新局：复位所有状态。对应网页版 game.js 的 newGame()。
+     * 开新局：复位所有状态。
      * 棋盘数据用 new 建出来，Java 数组默认值正好是“false / 0”，无需逐格清零。
      */
     public void newGame(int diffIndex) {
@@ -121,8 +114,7 @@ public class MinesweeperGame {
     /* ==================== 布雷（只在第一次点击时发生） ==================== */
 
     /**
-     * 第一次点击时才布雷：保证第一下绝不是雷，尽量连周围一圈也没有。
-     * 对应网页版 game.js 的 firstClick()。
+     * 第一次点击时才布雷。
      */
     private void firstClick(int safe) {
         int total = rows * cols;
@@ -162,7 +154,7 @@ public class MinesweeperGame {
     /* ==================== 求邻居 ==================== */
 
     /**
-     * 求“格子 i 周围 8 格”的下标列表。对应网页版 game.js 的 neighborsOf()。
+     * 求“格子 i 周围 8 格”的下标列表。
      * 越过棋盘边界的格子自动跳过（角落只有 3 个邻居，边上只有 5 个）。
      */
     public int[] neighborsOf(int i) {
@@ -183,7 +175,6 @@ public class MinesweeperGame {
 
     /**
      * 轻点翻开。点到 0 格时用“洪水填充”把相连的一片全部翻开。
-     * 对应网页版 game.js 的 reveal()。
      */
     public void reveal(int i) {
         if (gameOver || open[i] || mark[i] == MARK_FLAG) return;   // 旗子挡住轻点
@@ -210,7 +201,7 @@ public class MinesweeperGame {
 
     /**
      * 快速翻开：在已翻开的数字格上再点一下，若周围旗数正好等于数字，
-     * 就把其余邻居全部翻开（旗插错了会输）。对应网页版 game.js 的 chord()。
+     * 就把其余邻居全部翻开（旗插错了会输）。
      */
     public void chord(int i) {
         if (gameOver || !open[i] || num[i] == 0) return;
@@ -230,9 +221,7 @@ public class MinesweeperGame {
     /* ==================== 插旗 / 问号 ==================== */
 
     /**
-     * 长按切换标记：空 → 旗 → 问号 → 空（问号可在菜单里关闭）。
-     * 对应网页版 game.js 的 toggleMark()。
-     *
+     * 切换标记：空 → 旗 → 问号 → 空（问号可在菜单里关闭）。
      * @param marksOn 是否允许“问号”标记（由菜单开关控制）
      */
     public void toggleMark(int i, boolean marksOn) {
@@ -260,7 +249,7 @@ public class MinesweeperGame {
         if (callback != null) callback.onFinished(false);
     }
 
-    /** 赢了：剩下的雷自动插旗（对应网页版 game.js 的 win()，记成绩在 MainActivity 里做） */
+    /** 赢了：剩下的雷自动插旗 */
     private void win() {
         gameOver = true;
         for (int i = 0; i < mine.length; i++) {

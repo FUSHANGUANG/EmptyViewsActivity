@@ -1,12 +1,11 @@
 package com.example.emptyviewsactivity;
 
-import android.app.ActionBar;
-import androidx.activity.ComponentActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 
+import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -20,11 +19,6 @@ public class start extends ComponentActivity {
 
         EdgeToEdge.enable(this);
 
-        ActionBar bar = getActionBar();
-        if (bar != null) {
-            bar.hide();                    // 只隐藏本页的操作栏
-        }
-
         setContentView(R.layout.inerface);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root), (v, insets) -> {
@@ -36,10 +30,12 @@ public class start extends ComponentActivity {
         Button button = (Button)findViewById(R.id.button);
         button.setOnClickListener(new View.OnClickListener(){
             public void onClick(View view){
+                //Intent显式启动
                 Intent intent = new Intent(start.this, MainActivity.class);
                 startActivity(intent);
+                //广播消息
                 Intent bc = new Intent("com.example.emptyviewsactivity.START_GAME");
-                bc.setClass(start.this, StartGameReceiver.class);   // ← 关键，不能少
+                bc.setClass(start.this, StartGameReceiver.class);
                 sendBroadcast(bc);
             }
         });

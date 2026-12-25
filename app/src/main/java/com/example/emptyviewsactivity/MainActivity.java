@@ -1,39 +1,5 @@
 package com.example.emptyviewsactivity;
 
-/*import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.Menu;
-import android.view.MenuItem;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-public class MainActivity extends AppCompatActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        WindowCompat.enableEdgeToEdge(getWindow());
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-    }
-}*/
-
-
-
-
-
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -55,20 +21,17 @@ import androidx.core.view.WindowInsetsCompat;
 
 /* =====================================================================
  * MainActivity.java —— 应用入口（整个游戏只有这一个界面）
- *
- * 它做的事（对应网页版 index.html 的<body>骨架 + game.js 的“初始化”）：
  *   1. 把布局文件画到屏幕上（setContentView）
  *   2. 把 游戏逻辑 / 棋盘 / 笑脸 / 两个LED计数器 接到一起
- *   3. 管秒表计时（每秒 +1，对应网页版的 setInterval）
+ *   3. 管秒表计时（每秒 +1）
  *   4. 管右上角菜单（难度、问号开关、最佳成绩、玩法说明、关于）
  *   5. 管对话框（赢了的提示、最佳成绩表）
- *
  * 它实现了 MinesweeperGame.Callback：游戏一有变化（onStateChanged）
  * 或分出胜负（onFinished），就会自动回调这里的方法来刷新界面。
  * ===================================================================== */
 public class MainActivity extends AppCompatActivity implements MinesweeperGame.Callback {
 
-    /** SharedPreferences：Android 版的 localStorage，数据存在应用私有目录里 */
+    /** SharedPreferences,数据存在应用私有目录里 */
     private static final String PREFS = "minesweeper";
     private static final String KEY_DIFF = "diff";     // 记住上次选的难度
     private static final String KEY_MARKS = "marks";   // 记住“问号”开关
@@ -82,8 +45,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
     private SharedPreferences prefs;
     private boolean marksOn = true;    // “问号”标记开关（菜单里可切换）
 
-    /* ---------- 秒表：Handler 每隔 1000 毫秒执行一次 tick ----------
-       对应网页版 game.js 的 setInterval(..., 1000)，游戏进行中才 +1 */
+    /* ---------- 秒表：Handler 每隔 1000 毫秒执行一次 tick ----------*/
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override
@@ -124,12 +86,12 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         ledMines = findViewById(R.id.led_mines);
         ledTimer = findViewById(R.id.led_timer);
 
-        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);   // 相当于 localStorage
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);   //私有，仅创建SharedPreferences的程序有权限对其进行读取或写入
         game.setCallback(this);          // 游戏变化时回调本类的两个方法
         boardView.setup(game, faceView); // 棋盘接上逻辑和笑脸
 
         // 点笑脸 = 重开一局（对应网页版 faceBtn 的 click 事件）
-        faceView.setOnClickListener(v -> newGame());
+        faceView.setOnClickListener(v -> newGame(game.diffIndex));
 
         // 读出上次的难度和问号开关，然后开新局
         // 注意顺序：必须先 boardView.setup(...) 再 newGame，棋盘才知道画什么
@@ -138,11 +100,8 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         marksOn = prefs.getBoolean(KEY_MARKS, true);
         boardView.setMarksOn(marksOn);
         newGame(diff);
-    }
 
-    /** 开一局新的（当前难度） */
-    private void newGame() {
-        newGame(game.diffIndex);         // 走下面的完整流程，避免重复代码
+        handler.post(tick);//秒表开始计时
     }
 
     /** 开一局指定难度的新局（并记住选择） */
@@ -156,18 +115,10 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         boardView.requestLayout();
     }
 
-    /* ==================== 生命周期：控制秒表的启停 ==================== */
-
     @Override
-    protected void onResume() {
-        super.onResume();
-        handler.post(tick);              // 回到前台：秒表开始走
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        handler.removeCallbacks(tick);   // 退到后台：停止走秒，省电
+    protected void onDestroy() {
+        super.onDestroy();
+        handler.removeCallbacks(tick);//防止退出界面后 Handler 还一直循环
     }
 
     /* ==================== 游戏回调：逻辑层喊话，这里刷新界面 ==================== */
@@ -187,7 +138,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         if (win) saveBestAndCongratulate();              // 记最佳成绩 + 弹祝贺框
     }
 
-    /* ==================== 最佳成绩（对应网页版 win() 里的记分逻辑） ==================== */
+    /* ==================== 最佳成绩 ==================== */
 
     private void saveBestAndCongratulate() {
         String key = KEY_BEST + game.diffIndex;
@@ -218,7 +169,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         return t < 0 ? "暂无记录" : t + " 秒";
     }
 
-    /* ==================== 右上角菜单（对应网页版的“游戏/帮助”菜单栏） ==================== */
+    /* ==================== 右上角菜单 ==================== */
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -241,7 +192,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_new) {
-            newGame();
+            newGame(game.diffIndex);
         } else if (id == R.id.action_diff_beginner) {
             newGame(0);
             item.setChecked(true);
@@ -263,6 +214,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         } else if (id == R.id.action_about) {
             showAbout();
         } else if (id == R.id.action_address){
+            //Intent隐式启动
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FUSHANGUANG/EmptyViewsActivity"));
             startActivity(intent);
         } else {
@@ -271,7 +223,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
         return true;
     }
 
-    /** 最佳成绩对话框（对应网页版的“最佳成绩...”） */
+    /** 最佳成绩对话框 */
     private void showBest() {
         String msg = "初级（9×9 · 10 雷）：" + bestText(0)
                 + "\n中级（16×16 · 40 雷）：" + bestText(1)
@@ -289,7 +241,7 @@ public class MainActivity extends AppCompatActivity implements MinesweeperGame.C
                 .show();
     }
 
-    /** 玩法说明对话框（对应网页版的“玩法说明”） */
+    /** 玩法说明对话框 */
     private void showRules() {
         new AlertDialog.Builder(this)
                 .setTitle("玩法说明")

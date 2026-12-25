@@ -17,7 +17,7 @@
         android:id="@+id/action_new"
         android:icon="@drawable/ic_launcher_foreground"
         android:title="新的一局"
-        app:showAsAction="ifRoom"/><!--|withText-->
+        app:showAsAction="ifRoom"/><!--将菜单项放在操作栏上显示图标-->
 
     <group android:checkableBehavior="single">
         <item
